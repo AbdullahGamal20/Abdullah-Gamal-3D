@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { about, profile, skillGroups } from "@/data/portfolio";
-import ProfilePhoto3D from "./ProfilePhoto3D";
 import Marquee from "./Marquee";
 
 const item = {
@@ -15,119 +16,126 @@ const item = {
   },
 };
 
+const HeroRoom = dynamic(() => import("./three/HeroRoom"), {
+  ssr: false,
+  loading: () => null,
+});
+
+const chips = [
+  { label: "Tell me about your experience", href: "/about" },
+  { label: "Show me your work", href: "/work" },
+  { label: "What are your core skills?", href: "/skills" },
+  { label: "Say hello", href: "/contact" },
+];
+
+function useTyped(text: string, delay: number) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let id: ReturnType<typeof setInterval>;
+    const start = setTimeout(() => {
+      id = setInterval(() => setN((v) => (v >= text.length ? v : v + 1)), 26);
+    }, delay);
+    return () => {
+      clearTimeout(start);
+      clearInterval(id);
+    };
+  }, [text, delay]);
+  return text.slice(0, n);
+}
+
 export default function Hero() {
-  // On the first visit of a session the loader is covering the page, so hold the intro animation until the curtain opens
+  // On the first visit of a session the loader is covering the page, so hold the intro until the curtain opens
   const loaderPlaying =
     typeof document !== "undefined" && !document.documentElement.dataset.loaded;
-  const container = {
-    hidden: {},
-    show: {
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: loaderPlaying ? 2.5 : 0.1,
-      },
-    },
-  };
-  const [first, ...rest] = profile.name.split(" ");
+  const [first] = profile.name.split(" ");
   const tech = skillGroups.flatMap((g) => g.items);
+  const typed = useTyped(
+    `Hey, I'm ${first}. Ask me about my work, my skills, or how I build things for the web.`,
+    loaderPlaying ? 2700 : 600,
+  );
 
   return (
-    <section id="top" className="relative z-10 pt-22 ">
-      <motion.div
-        className="container-x px-6"
-        variants={container}
-        initial="hidden"
-        animate="show"
-      >
-        <motion.div
-          variants={item}
-          className="flex items-center justify-between border-b border-line pb-4 font-mono text-[11px] uppercase tracking-[0.2em] text-white/50"
+    <section id="top" className="relative z-10">
+      {/* ---- the room ---- */}
+      <div className="relative h-[100svh] min-h-[640px] overflow-hidden bg-[#0a0807] text-[#f4f1ea]">
+        <div className="absolute inset-0">
+          <HeroRoom />
+        </div>
+        {/* soft vignette so the room feels lit from within */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_55%,transparent_35%,rgba(5,4,3,0.75)_100%)]" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
+
+        <h1 className="sr-only">
+          {profile.name} — {profile.role}
+        </h1>
+
+        <p className="absolute left-6 top-28 font-mono text-[11px] uppercase tracking-[0.2em] text-[#f4f1ea]/60 sm:left-10">
+          {profile.role} — {profile.location}
+        </p>
+
+        {/* neon sign */}
+        <p
+          aria-hidden
+          className="pointer-events-none absolute left-[42%] top-[17%] hidden -rotate-3 select-none font-[cursive] text-5xl italic text-[#ffd9bd] sm:block"
+          style={{
+            textShadow:
+              "0 0 6px #fff1e0, 0 0 16px #ff6a1a, 0 0 34px #ff6a1a, 0 0 60px #ff6a1a",
+          }}
         >
-          <span>Portfolio — {new Date().getFullYear()}</span>
-          <span className="flex items-center gap-2 text-accent">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-            </span>
-            {profile.available ? "Available for work" : "Currently booked"}
-          </span>
+          hello there
+        </p>
+
+        {/* speech bubble */}
+        <motion.div
+          initial={{ opacity: 0, y: 16, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: loaderPlaying ? 2.6 : 0.4, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute left-5 right-5 top-40 rounded-2xl rounded-bl-sm border border-white/10 bg-[#141110]/90 px-5 py-4 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-md sm:left-[54%] sm:right-auto sm:top-[33%] sm:w-[22rem]"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#ff6a1a]">
+            {first}
+          </p>
+          <p className="mt-1.5 min-h-[3.6rem] text-[15px] leading-snug">
+            {typed}
+            <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-[#ff6a1a]" />
+          </p>
         </motion.div>
 
-        <div className="grid items-center gap-14 py-10 lg:grid-cols-12 lg:py-14">
-          <div className="lg:col-span-8">
-            <motion.p
-              variants={item}
-              className="font-mono text-sm uppercase tracking-[0.2em] text-white/50"
-            >
-              Hi, I&apos;m
-            </motion.p>
-            <motion.h1
-              variants={item}
-              className="display mt-4 text-[clamp(3.2rem,10.5vw,9.5rem)]"
-            >
-              {first}
-              <br />
-              <span className="text-stroke">
-                {rest.join(" ") || profile.role}
-              </span>
-              <span className="text-accent">.</span>
-            </motion.h1>
-
-            <motion.div
-              variants={item}
-              className="mt-10 grid gap-6 md:grid-cols-[auto_1fr] md:items-start md:gap-12"
-            >
-              <p className="font-mono text-sm uppercase tracking-[0.2em] text-accent">
-                ↳ {profile.role}
-              </p>
-              <p className="max-w-lg text-lg leading-relaxed text-white/60">
-                {profile.tagline}
-              </p>
-            </motion.div>
-
-            <motion.div
-              variants={item}
-              className="mt-10 flex flex-wrap items-center gap-3"
-            >
-              <Link href="/work" className="btn btn-primary">
-                View my work{" "}
-                <span className="arrow" aria-hidden>
-                  →
-                </span>
-              </Link>
-              <Link href="/contact" className="btn btn-ghost">
-                Get in touch
-              </Link>
-            </motion.div>
-          </div>
-
-          <motion.div
-            variants={item}
-            className="px-2 pb-6 sm:px-0 lg:col-span-4"
-          >
-            <ProfilePhoto3D />
-          </motion.div>
-        </div>
-
-        <motion.dl
-          variants={item}
-          className="grid grid-cols-3 border-y border-line"
+        {/* suggestion chips */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: loaderPlaying ? 3.2 : 0.9, duration: 0.6 }}
+          className="absolute inset-x-0 bottom-8 flex flex-wrap justify-center gap-2.5 px-4"
         >
-          {about.stats.map((s, i) => (
-            <div
-              key={s.label}
-              className={`px-3 py-6 sm:px-6 sm:py-8 ${i > 0 ? "border-l border-line" : ""}`}
+          {chips.map((c) => (
+            <Link
+              key={c.href}
+              href={c.href}
+              className="group rounded-full border border-white/15 bg-[#141110]/80 px-4 py-2.5 text-[13px] text-[#f4f1ea]/90 backdrop-blur-md transition hover:border-[#ff6a1a] hover:bg-[#ff6a1a] hover:text-[#0a0a0a]"
             >
-              <dd className="display text-4xl sm:text-6xl lg:text-7xl">
+              <span className="mr-2 font-mono text-[#ff6a1a] group-hover:text-[#0a0a0a]">↳</span>
+              {c.label}
+            </Link>
+          ))}
+        </motion.div>
+      </div>
+
+      {/* ---- stats ---- */}
+      <div className="container-x px-6 pt-10">
+        <dl className="grid grid-cols-3 gap-3 sm:gap-5">
+          {about.stats.map((s) => (
+            <div key={s.label} className="glass rounded-2xl px-4 py-5 sm:px-7 sm:py-7">
+              <dd className="grad-text text-4xl font-extrabold sm:text-6xl">
                 {s.value}
               </dd>
-              <dt className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-white/50 sm:text-[11px]">
+              <dt className="mt-2 text-[10px] font-medium uppercase tracking-[0.16em] text-white/50 sm:text-xs">
                 {s.label}
               </dt>
             </div>
           ))}
-        </motion.dl>
-      </motion.div>
+        </dl>
+      </div>
 
       <div className="mt-14 overflow-hidden py-8">
         <div className="-rotate-1 scale-[1.04]">

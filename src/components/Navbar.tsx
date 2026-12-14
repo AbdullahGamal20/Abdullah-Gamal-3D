@@ -62,14 +62,12 @@ export default function Navbar() {
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${
-          scrolled || open
-            ? "border-line bg-ink/85 backdrop-blur-xl"
-            : "border-transparent"
-        }`}
-      >
-        <div className="container-x flex h-16 items-center justify-between gap-4 px-6">
+      <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-4">
+        <div
+          className={`glass-nav container-x relative flex h-16 items-center justify-between gap-4 overflow-hidden rounded-2xl px-4 sm:px-6 ${
+            scrolled || open ? "is-scrolled" : ""
+          }`}
+        >
           {/* Logo + Profile */}
           <Link
             href="/"
@@ -78,18 +76,18 @@ export default function Navbar() {
             aria-label="Home"
           >
             {/* Logo Image */}
-            <div className="relative h-10 w-10 shrink-0">
+            <div className="relative h-11 w-11 shrink-0">
               {/* Logo Glow */}
-              <div className="absolute -inset-1 rounded-full bg-accent/20 blur-md transition-all duration-300 group-hover:bg-accent/50" />
+              <div className="absolute inset-1 rounded-full bg-accent/25 blur-lg transition-all duration-300 group-hover:bg-accent/60" />
 
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={logoSrc}
                 alt={`${profile.name} logo`}
-                width={40}
-                height={40}
+                width={44}
+                height={44}
                 onError={() => setLogoSrc(profile.photoFallback)}
-                className="relative h-10 w-10 rounded-full border-2 border-accent bg-ink object-contain p-1 transition-all duration-500 group-hover:scale-110 group-hover:rotate-6"
+                className="relative h-11 w-11 object-contain drop-shadow-[0_2px_8px_rgba(255,106,26,0.35)] transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3"
               />
             </div>
 
@@ -219,13 +217,12 @@ export default function Navbar() {
               </span>
             </button>
           </div>
+          {/* Scroll Progress Bar */}
+          <motion.div
+            style={{ scaleX: progress }}
+            className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-accent to-accent-2"
+          />
         </div>
-
-        {/* Scroll Progress Bar */}
-        <motion.div
-          style={{ scaleX: progress }}
-          className="absolute inset-x-0 -bottom-px h-[2px] origin-left bg-accent"
-        />
       </header>
 
       {/* Mobile Navigation */}
@@ -238,7 +235,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 flex flex-col justify-center bg-ink px-6 pt-16 md:hidden"
+            className="fixed inset-0 z-40 flex flex-col justify-center bg-ink px-6 pt-24 md:hidden"
           >
             <ul>
               {mobileLinks.map((l, i) => (

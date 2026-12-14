@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
-/* ---------- Theme: black + orange (dark, default) and cream + orange (light) ---------- */
+/* ---------- Theme: black + orange (dark, default) and warm paper + orange (light) ---------- */
 @theme {
   --color-ink: #0a0a0a; /* page background */
   --color-surface: #141414;
   --color-line: rgba(255, 255, 255, 0.14);
-  --color-accent: #ff5a00; /* signal orange */
-  --color-accent-2: #ff8a3d;
-  --color-accent-3: #ffc08f;
+  --color-accent: #ff6a1a; /* signal orange */
+  --color-accent-2: #ff9a3d; /* amber orange */
+  --color-accent-3: #ffc08f; /* peach */
   --color-on-accent: #0a0a0a; /* text sitting on orange */
   --color-white: #f4f1ea; /* warm off-white text */
   /* Local system fonts: nothing to download, nothing to install */
@@ -19,22 +19,28 @@
   color-scheme: dark;
   --body-text: #f4f1ea;
   --grid: rgba(255, 255, 255, 0.035);
-  --glow: rgba(255, 90, 0, 0.45);
-  --outline: rgba(244, 241, 234, 0.2);
+  --glow: rgba(255, 106, 26, 0.5);
+  --outline: rgba(244, 241, 234, 0.22);
   --vignette: rgba(10, 10, 10, 0.85);
   --shadow-photo: rgba(0, 0, 0, 0.6);
-  --footer-fill: rgba(255, 90, 0, 0.06);
-  --footer-stroke: rgba(255, 90, 0, 0.4);
+  --footer-fill: rgba(255, 106, 26, 0.07);
+  --footer-stroke: rgba(255, 106, 26, 0.45);
   --selection-text: #0a0a0a;
+
+  /* glass surfaces */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.07));
+  --glass-border: rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --color-ink: #f4efe6; /* warm cream */
-  --color-surface: #fffaf2;
+  --color-ink: #f6f1e8; /* warm paper */
+  --color-surface: #ffffff;
   --color-line: rgba(10, 10, 10, 0.16);
-  --color-accent: #e84e00;
-  --color-accent-2: #ff7a1f;
+  --color-accent: #e8590c;
+  --color-accent-2: #ff8a3d;
   --color-accent-3: #c2410c;
   --color-on-accent: #0a0a0a;
   /* In light mode "white" is the black ink, so text-white/60, border-white/10 etc. read dark */
@@ -42,17 +48,36 @@ html[data-theme="light"] {
 
   --body-text: #0a0a0a;
   --grid: rgba(10, 10, 10, 0.05);
-  --glow: rgba(232, 78, 0, 0.4);
+  --glow: rgba(232, 89, 12, 0.4);
   --outline: rgba(10, 10, 10, 0.22);
-  --vignette: rgba(244, 239, 230, 0.85);
-  --shadow-photo: rgba(120, 50, 0, 0.35);
-  --footer-fill: rgba(232, 78, 0, 0.07);
-  --footer-stroke: rgba(232, 78, 0, 0.4);
+  --vignette: rgba(246, 241, 232, 0.85);
+  --shadow-photo: rgba(120, 50, 0, 0.3);
+  --footer-fill: rgba(232, 89, 12, 0.08);
+  --footer-stroke: rgba(232, 89, 12, 0.4);
   --selection-text: #0a0a0a;
+
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.4));
+  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.55));
+  --glass-border: rgba(10, 10, 10, 0.1);
+  --glass-shadow: 0 12px 40px rgba(120, 60, 10, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(10, 10, 10, 0.04);
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+/* Custom cursor (see Cursor.tsx): hide the system arrow, but keep the text caret over fields */
+html.has-cursor,
+html.has-cursor a,
+html.has-cursor button,
+html.has-cursor [role="button"],
+html.has-cursor label,
+html.has-cursor select {
+  cursor: none;
+}
+html.has-cursor input:not([type="submit"]),
+html.has-cursor textarea {
+  cursor: text;
 }
 
 html[data-loaded] .loader {
@@ -98,6 +123,42 @@ body::after {
 
 /* Component classes live in a layer so Tailwind utilities (hidden, sm:inline-flex, ...) can override them */
 @layer components {
+  /* Frosted-glass bar: blurred backdrop, light sheen on top, bright hairline edge */
+  .glass-nav {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    backdrop-filter: blur(22px) saturate(180%);
+    transition: background 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
+  }
+  .glass-nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.18), transparent 45%);
+  }
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+  }
+  .grad-text {
+    background: linear-gradient(100deg, var(--color-accent-3), var(--color-accent) 45%, var(--color-accent-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glass-nav.is-scrolled {
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(30px) saturate(200%);
+    backdrop-filter: blur(30px) saturate(200%);
+  }
+
 /* Big, heavy, tight uppercase headlines */
 .display {
   font-weight: 800;

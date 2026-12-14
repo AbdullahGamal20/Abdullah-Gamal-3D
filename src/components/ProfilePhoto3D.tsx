@@ -63,7 +63,7 @@ export default function ProfilePhoto3D() {
         }}
         className="pointer-events-none absolute -right-4 top-16 h-[370px] w-[370px] rounded-full border border-white/[0.055]"
       >
-        <div className="absolute left-[18%] top-[8%] h-2 w-2 rounded-full bg-accent/70 shadow-[0_0_20px_#ff5b00]" />
+        <div className="absolute left-[18%] top-[8%] h-2 w-2 rounded-full bg-accent/70 shadow-[0_0_20px_#ff6a1a]" />
       </motion.div>
 
       {/* Secondary Ring */}
@@ -123,7 +123,7 @@ export default function ProfilePhoto3D() {
 
         {/* Image */}
         <div
-          className="group relative aspect-[4/5] overflow-hidden bg-[#171717]"
+          className="group relative aspect-[4/5] overflow-hidden bg-surface"
           style={{
             clipPath: "polygon(0 0, 100% 0, 100% 91%, 91% 100%, 0 100%)",
           }}
@@ -193,7 +193,7 @@ export default function ProfilePhoto3D() {
           </div>
 
           {/* Edge Detail */}
-          <div className="absolute bottom-0 right-0 h-20 w-[2px] bg-accent shadow-[0_0_18px_#ff5b00]" />
+          <div className="absolute bottom-0 right-0 h-20 w-[2px] bg-accent shadow-[0_0_18px_#ff6a1a]" />
         </div>
 
         {/* Floating Technical Detail */}
@@ -204,7 +204,7 @@ export default function ProfilePhoto3D() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -left-12 top-[34%] hidden items-center gap-3 border border-white/10 bg-[#111]/90 px-3 py-3 backdrop-blur-xl sm:flex"
+          className="absolute -left-12 top-[34%] hidden items-center gap-3 border border-white/10 bg-ink/90 px-3 py-3 backdrop-blur-xl sm:flex"
         >
           <div className="flex h-8 w-8 items-center justify-center rounded-full border border-accent/30">
             <span className="text-sm text-accent">✳</span>
@@ -226,7 +226,7 @@ export default function ProfilePhoto3D() {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          className="absolute -right-10 bottom-[25%] hidden border border-white/10 bg-[#111]/90 px-3 py-3 backdrop-blur-xl sm:block"
+          className="absolute -right-10 bottom-[25%] hidden border border-white/10 bg-ink/90 px-3 py-3 backdrop-blur-xl sm:block"
         >
           <p className="font-mono text-[8px] uppercase tracking-widest text-white/35">
             Status

@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ThemeProvider, { themeInitScript } from "@/components/ThemeProvider";
 import Loader from "@/components/Loader";
+import Cursor from "@/components/Cursor";
 import SceneBackground from "@/components/three/SceneBackground";
 import "./globals.css";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <ThemeProvider>
+          <Cursor />
           <Loader />
           <SceneBackground />
           <Navbar />

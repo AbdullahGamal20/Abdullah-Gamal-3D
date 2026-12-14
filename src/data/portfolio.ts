@@ -10,7 +10,7 @@ export const profile = {
   mobile: "+20 1123347691",
   available: true,
   // Put your files in /public and point these at them (e.g. "/profile.jpg")
-  logo: "/Logo.svg",
+  logo: "/Logo-modern.svg",
   photo: "/myPhoto3.jpeg",
   photoFallback: "/profile-placeholder.svg",
   socials: [
@@ -41,14 +41,21 @@ export const skillGroups = [
     title: "Core",
     items: ["TypeScript", "JavaScript (ES2024)", "HTML5", "CSS3 / Sass"],
   },
-  { title: "Frameworks", items: ["React", "Next.js", "Vue / Nuxt", "Astro"] },
+  { title: "Frameworks", items: ["React.js", "Next.js", "Angular.js"] },
   {
     title: "Creative",
     items: ["Three.js", "React Three Fiber", "GSAP", "Framer Motion"],
   },
   {
     title: "Tooling",
-    items: ["Tailwind CSS", "Vite", "Storybook", "Playwright", "Git"],
+    items: [
+      "Tailwind CSS",
+      "Bootstrap",
+      "Vite",
+      "Storybook",
+      "Playwright",
+      "Git",
+    ],
   },
 ];
 
@@ -56,70 +63,109 @@ export type Project = {
   title: string;
   description: string;
   tags: string[];
-  href: string;
+  href?: string;
   repo?: string;
   accent: string; // any CSS color
 };
 
 export const projects: Project[] = [
   {
-    title: "Nebula Dashboard",
+    title: "RealEye — Deepfake Detection Platform",
     description:
-      "Real-time analytics dashboard with streaming charts, role-based views and a design system of 60+ components.",
-    tags: ["Next.js", "TypeScript", "D3", "Tailwind"],
-    href: "https://example.com",
-    repo: "https://github.com/your-username/nebula",
-    accent: "#3b82f6",
+      "An AI-powered deepfake detection platform developed as our graduation project at Ain Shams University. Features advanced image and video manipulation detection with up to 97.38% accuracy, Grad-CAM visual explanations, frame-by-frame video analysis, and downloadable reports.",
+    tags: [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Flask",
+      "Node.js",
+      "MongoDB",
+      "Machine Learning",
+      "Flutter",
+    ],
+    href: "https://lnkd.in/p/e3jcpK2i",
+    repo: "https://github.com/AbdullahGamal20/DeepFakeApp",
+    accent: "#8b5cf6",
   },
   {
-    title: "Orbit Commerce",
+    title: "Nakheel — Farm Management Platform",
     description:
-      "Headless storefront with 3D product viewer, instant search and a checkout that scores 98 on Lighthouse.",
-    tags: ["React", "Three.js", "Stripe", "Shopify"],
-    href: "https://example.com",
-    repo: "https://github.com/your-username/orbit",
-    accent: "#38bdf8",
+      "Built the front-end of a large-scale farm management platform from scratch at Platfarm. Developed modern, responsive interfaces and integrated backend APIs to deliver real-world farm management workflows for the Saudi Arabian market.",
+    tags: ["React", "Next.js", "TypeScript", "Tailwind CSS", "REST API"],
+    // href: "",
+    // repo: "",
+    accent: "#22c55e",
   },
   {
-    title: "Pulse Social",
+    title: "Electronics E-Commerce Platform",
     description:
-      "Mobile-first social app with optimistic UI, offline support and buttery 60fps micro-interactions.",
-    tags: ["PWA", "React", "Framer Motion", "Supabase"],
-    href: "https://example.com",
-    accent: "#818cf8",
-  },
-  {
-    title: "Atlas Docs",
-    description:
-      "Documentation platform with MDX, full-text search and a live component playground used by 10k developers.",
-    tags: ["Astro", "MDX", "Algolia", "Storybook"],
-    href: "https://example.com",
-    repo: "https://github.com/your-username/atlas",
+      "A full-featured electronics e-commerce platform with a comprehensive admin dashboard. Includes secure authentication, product management, shopping cart, wishlist, order tracking, payment gateway integration, and complete user and admin experiences.",
+    tags: [
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Redux Toolkit",
+      "Bootstrap",
+    ],
+    href: "https://lnkd.in/p/eG3begTq",
+    repo: "https://github.com/AbdoTarek2211/E-Commerce-Web-Application/tree/front-end",
     accent: "#06b6d4",
+  },
+  {
+    title: "Decorations — Interior Design Website",
+    description:
+      "Developed a modern, responsive website for a premium interior and exterior design company in Kuwait. Focused on creating an elegant digital experience, showcasing the company's portfolio through high-quality visuals, optimized image loading, and intuitive navigation.",
+    tags: [
+      "React",
+      "JavaScript",
+      "CSS",
+      "Responsive Design",
+      "Performance Optimization",
+    ],
+    href: "https://www.decorations-kuwait.com/",
+    repo: "https://lnkd.in/p/ePARCCpe",
+    accent: "#d4a574",
+  },
+  {
+    title: "Chirp — Social Media Platform",
+    description:
+      "A social networking application designed to connect users through an interactive social experience. Focused on building dynamic user interfaces and implementing core social media interactions.",
+    tags: ["React", "JavaScript", "CSS", "REST API"],
+    href: "https://chrip-social-site.vercel.app/",
+    repo: "https://github.com/AbdullahGamal20/Chrip-Social-Site",
+    accent: "#f472b6",
   },
 ];
 
 export const experience = [
   {
-    role: "Senior Front-End Developer",
-    company: "Company Name",
+    role: "Front-End Developer",
+    company: "Platfarm",
     period: "2024 — Present",
     summary:
-      "Leading the web platform team, shipping a design system and cutting bundle size by 40%.",
+      "Developed the Nakheel farm management platform from scratch using modern front-end technologies. Built responsive, scalable interfaces and integrated APIs to deliver a complete platform now operating in the Saudi Arabian market (SRA).",
+  },
+  {
+    role: "Front-End Developer — Top Performer",
+    company: "Eva Pharma",
+    period: "Jul 2025 — Oct 2025",
+    summary:
+      "Participated in Eva Pharma's Hackathon program for the second time, contributing to front-end development and delivering high-quality user interfaces. Recognized as a Top Performer within the Front-End team for outstanding performance and contribution.",
   },
   {
     role: "Front-End Developer",
-    company: "Another Company",
-    period: "2022 — 2024",
+    company: "RAFIKI",
+    period: "Jan 2024 — Oct 2024",
     summary:
-      "Built customer-facing React apps and introduced a performance budget across squads.",
+      "Contributed to developing an educational platform for Helwan University students. Built features including doctor-student communication, course material uploads and downloads, AI-powered assistance, and a rating system to improve the overall learning experience.",
   },
   {
-    role: "Junior Developer",
-    company: "Studio Name",
-    period: "2020 — 2022",
+    role: "Front-End Developer",
+    company: "Eva Pharma",
+    period: "Jul 2024 — Oct 2024",
     summary:
-      "Crafted marketing sites and interactive campaigns for international brands.",
+      "Joined Eva Pharma's Hackathon program as a Front-End Developer, collaborating with a development team to build interactive web applications, implement user interfaces, and deliver functional solutions within an intensive hackathon environment.",
   },
 ];
 

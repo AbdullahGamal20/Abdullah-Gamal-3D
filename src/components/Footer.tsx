@@ -38,11 +38,11 @@ export default function Footer() {
   return (
     <footer
       ref={ref}
-      className="relative z-10 overflow-hidden border-t border-line bg-ink"
+      className="relative z-10 overflow-hidden border-t border-line bg-ink/40 backdrop-blur-[2px]"
     >
       <div aria-hidden className="pointer-events-none absolute inset-0">
         {seen && <FooterScene active={visible} theme={theme} />}
-        <div className="absolute inset-0 bg-gradient-to-b from-ink via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-transparent to-transparent" />
       </div>
 
       <div className="container-x relative px-6 pb-10 pt-20">
