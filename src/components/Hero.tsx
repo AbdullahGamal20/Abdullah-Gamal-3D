@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { about, profile, skillGroups } from "@/data/portfolio";
 import Marquee from "./Marquee";
+import CountUp from "./CountUp";
 
 const item = {
   hidden: { opacity: 0, y: 40 },
@@ -76,7 +77,7 @@ export default function Hero() {
         {/* neon sign */}
         <p
           aria-hidden
-          className="pointer-events-none absolute left-[42%] top-[17%] hidden -rotate-3 select-none font-[cursive] text-5xl italic text-[#ffd9bd] sm:block"
+          className="neon-flicker pointer-events-none absolute left-[42%] top-[17%] hidden -rotate-3 select-none font-[cursive] text-5xl italic text-[#ffd9bd] sm:block"
           style={{
             textShadow:
               "0 0 6px #fff1e0, 0 0 16px #ff6a1a, 0 0 34px #ff6a1a, 0 0 60px #ff6a1a",
@@ -106,7 +107,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: loaderPlaying ? 3.2 : 0.9, duration: 0.6 }}
-          className="absolute inset-x-0 bottom-8 flex flex-wrap justify-center gap-2.5 px-4"
+          className="absolute inset-x-0 bottom-14 flex flex-wrap justify-center gap-2.5 px-4"
         >
           {chips.map((c) => (
             <Link
@@ -119,15 +120,32 @@ export default function Hero() {
             </Link>
           ))}
         </motion.div>
+
+        {/* scroll cue */}
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: loaderPlaying ? 3.6 : 1.3, duration: 0.6 }}
+          className="pointer-events-none absolute inset-x-0 bottom-4 flex flex-col items-center gap-1.5"
+        >
+          <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-[#f4f1ea]/50">
+            Scroll
+          </span>
+          <span className="scroll-cue relative block h-6 w-px overflow-hidden bg-white/15" />
+        </motion.div>
       </div>
 
       {/* ---- stats ---- */}
       <div className="container-x px-6 pt-10">
         <dl className="grid grid-cols-3 gap-3 sm:gap-5">
           {about.stats.map((s) => (
-            <div key={s.label} className="glass rounded-2xl px-4 py-5 sm:px-7 sm:py-7">
-              <dd className="grad-text text-4xl font-extrabold sm:text-6xl">
-                {s.value}
+            <div
+              key={s.label}
+              className="glass rounded-2xl px-4 py-5 transition duration-300 hover:-translate-y-1 hover:border-accent/50 sm:px-7 sm:py-7"
+            >
+              <dd className="grad-text text-4xl font-extrabold tabular-nums sm:text-6xl">
+                <CountUp value={s.value} />
               </dd>
               <dt className="mt-2 text-[10px] font-medium uppercase tracking-[0.16em] text-white/50 sm:text-xs">
                 {s.label}
