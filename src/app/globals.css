@@ -350,6 +350,23 @@ p {
 }
 }
 
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orbit-spin {
+  animation: orbit var(--dur, 40s) linear infinite;
+  animation-direction: var(--dir, normal);
+  animation-play-state: var(--play, running);
+}
+
+@keyframes slow-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes marquee {
   to {
     transform: translateX(-50%);
@@ -367,7 +384,8 @@ p {
     scroll-behavior: auto;
   }
   .neon-flicker,
-  .float-y {
+  .float-y,
+  .orbit-spin {
     animation: none;
   }
   .marquee-track {

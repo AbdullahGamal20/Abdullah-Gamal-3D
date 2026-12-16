@@ -2,301 +2,266 @@
 
 import { useEffect, useRef } from "react";
 
-const INTERACTIVE = "a, button, [role='button'], [data-cursor]";
-
-const TRAIL_COUNT = 5;
+const SELECTOR =
+  'a, button, [role="button"], input, textarea, select, [data-cursor]';
 
 export default function Cursor() {
-  const cursor = useRef<HTMLDivElement>(null);
-  const core = useRef<HTMLDivElement>(null);
-  const orbit = useRef<HTMLDivElement>(null);
-  const label = useRef<HTMLDivElement>(null);
-  const dots = useRef<(HTMLDivElement | null)[]>([]);
+  const cursorRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const fine = window.matchMedia(
+    const finePointer = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
     ).matches;
 
-    const reduced = window.matchMedia(
+    const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    if (
-      !fine ||
-      reduced ||
-      !cursor.current ||
-      !core.current ||
-      !orbit.current ||
-      !label.current
-    )
-      return;
+    if (!finePointer || reducedMotion) return;
 
-    document.documentElement.classList.add("has-cursor");
+    const cursor = cursorRef.current;
+    if (!cursor) return;
 
-    const el = cursor.current;
-    const center = core.current;
-    const ring = orbit.current;
-    const text = label.current;
+    const root = document.documentElement;
+    root.classList.add("nexus-cursor-enabled");
 
-    let tx = -100;
-    let ty = -100;
-    let x = -100;
-    let y = -100;
-
-    let visible = false;
-    let hovering = false;
-    let pressed = false;
-    let velocity = 0;
-    let rotation = 0;
-
-    let hoverTarget: Element | null = null;
-    let cursorText = "";
-
-    const particles = Array.from({ length: TRAIL_COUNT }, () => ({
-      x: -100,
-      y: -100,
-    }));
-
+    let mouseX = -100;
+    let mouseY = -100;
+    let x = mouseX;
+    let y = mouseY;
+    let previousX = x;
+    let previousY = y;
+    let target: HTMLElement | null = null;
     let raf = 0;
 
-    const onMove = (e: PointerEvent) => {
-      tx = e.clientX;
-      ty = e.clientY;
+    const move = (event: PointerEvent) => {
+      mouseX = event.clientX;
+      mouseY = event.clientY;
 
-      if (!visible) {
-        x = tx;
-        y = ty;
+      const element = (event.target as HTMLElement).closest(
+        SELECTOR,
+      ) as HTMLElement | null;
 
-        particles.forEach((p) => {
-          p.x = tx;
-          p.y = ty;
-        });
+      if (element !== target) {
+        target = element;
 
-        visible = true;
+        const label =
+          element?.getAttribute("data-cursor") || (element ? "EXPLORE" : "");
+
+        cursor.dataset.label = label;
+        cursor.classList.toggle("is-hovering", !!element);
       }
-
-      const target = e.target as Element | null;
-
-      hoverTarget = target?.closest(INTERACTIVE) ?? null;
-      hovering = !!hoverTarget;
-
-      cursorText =
-        hoverTarget?.closest("[data-cursor]")?.getAttribute("data-cursor") ||
-        "";
     };
 
-    const onDown = () => {
-      pressed = true;
-    };
-
-    const onUp = () => {
-      pressed = false;
-    };
-
-    const onLeave = () => {
-      visible = false;
-    };
-
-    const onEnter = () => {
-      visible = true;
-    };
+    const down = () => cursor.classList.add("is-pressed");
+    const up = () => cursor.classList.remove("is-pressed");
 
     const animate = () => {
-      const oldX = x;
-      const oldY = y;
+      x += (mouseX - x) * 0.2;
+      y += (mouseY - y) * 0.2;
 
-      let gx = tx;
-      let gy = ty;
+      const dx = x - previousX;
+      const dy = y - previousY;
+      const angle = Math.atan2(dy, dx) * (180 / Math.PI);
 
-      // Magnetic movement
-      if (hoverTarget) {
-        const rect = hoverTarget.getBoundingClientRect();
+      cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      cursor.style.setProperty("--direction", `${angle}deg`);
 
-        if (rect.width < 350 && rect.height < 150) {
-          gx += (rect.left + rect.width / 2 - tx) * 0.18;
-          gy += (rect.top + rect.height / 2 - ty) * 0.18;
-        }
-      }
-
-      x += (gx - x) * 0.2;
-      y += (gy - y) * 0.2;
-
-      const dx = x - oldX;
-      const dy = y - oldY;
-
-      const speed = Math.min(Math.hypot(dx, dy), 30);
-
-      velocity += (speed - velocity) * 0.12;
-      rotation += velocity * 0.8;
-
-      const opacity = visible ? 1 : 0;
-
-      el.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-
-      el.style.opacity = String(opacity);
-
-      // Orbital rings
-      const scale = pressed ? 0.75 : hovering ? 1.3 : 1;
-
-      ring.style.transform = `rotate(${rotation}deg) scale(${scale})`;
-
-      ring.style.borderColor = hovering
-        ? "rgba(255,106,26,.9)"
-        : "rgba(255,255,255,.5)";
-
-      // Core energy
-      center.style.transform = `scale(${pressed ? 0.65 : hovering ? 1.5 : 1})`;
-
-      center.style.opacity = String(opacity);
-
-      // Label
-      const showText = hovering && !!cursorText;
-
-      text.textContent = cursorText;
-      text.style.opacity = showText && visible ? "1" : "0";
-
-      text.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-
-      // Particle trail
-      let leaderX = x;
-      let leaderY = y;
-
-      particles.forEach((p, i) => {
-        p.x += (leaderX - p.x) * 0.32;
-        p.y += (leaderY - p.y) * 0.32;
-
-        const dot = dots.current[i];
-
-        if (dot) {
-          const scale = 1 - i / TRAIL_COUNT;
-
-          dot.style.transform =
-            `translate3d(${p.x}px, ${p.y}px, 0) ` +
-            `translate(-50%, -50%) scale(${scale})`;
-
-          dot.style.opacity =
-            visible && !hovering ? String(0.6 - i * 0.1) : "0";
-        }
-
-        leaderX = p.x;
-        leaderY = p.y;
-      });
+      previousX = x;
+      previousY = y;
 
       raf = requestAnimationFrame(animate);
     };
 
-    raf = requestAnimationFrame(animate);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerdown", down);
+    window.addEventListener("pointerup", up);
 
-    window.addEventListener("pointermove", onMove, {
-      passive: true,
-    });
-
-    window.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("blur", onLeave);
-
-    document.documentElement.addEventListener("mouseleave", onLeave);
-
-    document.documentElement.addEventListener("mouseenter", onEnter);
+    animate();
 
     return () => {
       cancelAnimationFrame(raf);
-
-      document.documentElement.classList.remove("has-cursor");
-
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("blur", onLeave);
-
-      document.documentElement.removeEventListener("mouseleave", onLeave);
-
-      document.documentElement.removeEventListener("mouseenter", onEnter);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointerup", up);
+      root.classList.remove("nexus-cursor-enabled");
     };
   }, []);
 
-  const base = "pointer-events-none fixed left-0 top-0";
-
   return (
     <>
-      {/* Particle trail */}
-      {Array.from({ length: TRAIL_COUNT }, (_, i) => (
-        <div
-          key={i}
-          ref={(node) => {
-            dots.current[i] = node;
-          }}
-          className={`${base} z-[99996] h-1.5 w-1.5 rounded-full bg-[#ff6a1a]`}
-          style={{
-            opacity: 0,
-            boxShadow: "0 0 12px #ff6a1a",
-            willChange: "transform, opacity",
-          }}
-        />
-      ))}
+      <style jsx global>{`
+        @media (hover: hover) and (pointer: fine) {
+          html.nexus-cursor-enabled,
+          html.nexus-cursor-enabled body,
+          html.nexus-cursor-enabled body * {
+            cursor: none !important;
+          }
+        }
 
-      {/* Main orbital system */}
-      <div
-        ref={cursor}
-        aria-hidden="true"
-        className={`${base} z-[99997] h-16 w-16`}
-        style={{
-          opacity: 0,
-          willChange: "transform, opacity",
-        }}
-      >
-        {/* Outer orbit */}
-        <div
-          ref={orbit}
-          className="absolute inset-0 rounded-full"
-          style={{
-            border: "1px solid rgba(255,255,255,.5)",
-            borderRightColor: "#ff6a1a",
-            borderLeftColor: "#ff6a1a",
-            boxShadow: "0 0 20px rgba(255,106,26,.12)",
-            transition: "border-color .3s",
-          }}
-        >
-          {/* Orbital particles */}
-          <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#ff6a1a] shadow-[0_0_12px_#ff6a1a]" />
+        .nexus-cursor {
+          --accent: #ff6a1a;
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 999999;
+          pointer-events: none;
+          width: 0;
+          height: 0;
+          will-change: transform;
+        }
 
-          <span className="absolute -bottom-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white" />
+        .nexus-pointer {
+          position: absolute;
+          width: 34px;
+          height: 34px;
+          top: -17px;
+          left: -17px;
+          transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .nexus-pointer svg {
+          width: 100%;
+          height: 100%;
+          overflow: visible;
+        }
+
+        .nexus-arrow {
+          fill: var(--accent);
+          filter: drop-shadow(0 0 5px #ff6a1a99);
+        }
+
+        .nexus-outline {
+          fill: none;
+          stroke: var(--accent);
+          stroke-width: 1;
+          stroke-linejoin: bevel;
+        }
+
+        .nexus-bracket {
+          position: absolute;
+          width: 7px;
+          height: 7px;
+          border-color: var(--accent);
+          border-style: solid;
+          opacity: 0.8;
+          transition: all 0.3s ease;
+        }
+
+        .nexus-tl {
+          top: -8px;
+          left: -8px;
+          border-width: 1px 0 0 1px;
+        }
+
+        .nexus-tr {
+          top: -8px;
+          right: -8px;
+          border-width: 1px 1px 0 0;
+        }
+
+        .nexus-bl {
+          bottom: -8px;
+          left: -8px;
+          border-width: 0 0 1px 1px;
+        }
+
+        .nexus-br {
+          bottom: -8px;
+          right: -8px;
+          border-width: 0 1px 1px 0;
+        }
+
+        .nexus-core {
+          position: absolute;
+          width: 4px;
+          height: 4px;
+          top: 50%;
+          left: 50%;
+          background: #fff;
+          transform: translate(-50%, -50%);
+          box-shadow:
+            0 0 8px var(--accent),
+            0 0 15px var(--accent);
+        }
+
+        .nexus-label {
+          position: absolute;
+          left: 25px;
+          top: 20px;
+          padding: 7px 9px;
+          border: 1px solid #ff6a1a55;
+          background: rgba(12, 12, 12, 0.88);
+          color: var(--accent);
+          font: 600 9px/1 monospace;
+          letter-spacing: 1.8px;
+          white-space: nowrap;
+          opacity: 0;
+          transform: translateY(6px);
+          transition: 0.25s ease;
+        }
+
+        .nexus-label::before {
+          content: "";
+          display: inline-block;
+          width: 4px;
+          height: 4px;
+          margin-right: 7px;
+          background: var(--accent);
+          vertical-align: 1px;
+        }
+
+        .nexus-cursor.is-hovering .nexus-pointer {
+          transform: scale(1.3) rotate(45deg);
+        }
+
+        .nexus-cursor.is-hovering .nexus-bracket {
+          width: 10px;
+          height: 10px;
+          opacity: 1;
+        }
+
+        .nexus-cursor.is-hovering .nexus-label {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        .nexus-cursor.is-pressed .nexus-pointer {
+          transform: scale(0.75) rotate(45deg);
+        }
+
+        .nexus-cursor.is-pressed .nexus-arrow {
+          fill: #fff;
+        }
+
+        @media (hover: none),
+          (pointer: coarse),
+          (prefers-reduced-motion: reduce) {
+          .nexus-cursor {
+            display: none;
+          }
+        }
+      `}</style>
+
+      <div ref={cursorRef} className="nexus-cursor">
+        <div className="nexus-pointer">
+          <svg viewBox="0 0 34 34">
+            <path className="nexus-outline" d="M17 1 L33 17 L17 33 L1 17 Z" />
+            <path className="nexus-arrow" d="M17 10 L24 17 L17 24 L10 17 Z" />
+          </svg>
+
+          <span className="nexus-core" />
         </div>
 
-        {/* Inner orbit */}
-        <div
-          className="absolute inset-[10px] rounded-full"
-          style={{
-            border: "1px dashed rgba(255,106,26,.5)",
-          }}
-        />
+        <span className="nexus-bracket nexus-tl" />
+        <span className="nexus-bracket nexus-tr" />
+        <span className="nexus-bracket nexus-bl" />
+        <span className="nexus-bracket nexus-br" />
 
-        {/* Energy core */}
-        <div
-          ref={core}
-          className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle, white 0%, #ff6a1a 45%, transparent 100%)",
-            boxShadow: "0 0 12px #ff6a1a, 0 0 30px rgba(255,106,26,.5)",
-            transition: "transform .25s",
-          }}
-        />
+        <span className="nexus-label">
+          <span className="nexus-label-text">EXPLORE</span>
+        </span>
       </div>
-
-      {/* Hover label */}
-      <div
-        ref={label}
-        aria-hidden="true"
-        className={`${base} z-[99998] whitespace-nowrap rounded-full border border-[#ff6a1a]/40 bg-[#111]/90 px-3 py-1.5 font-mono text-[9px] font-bold uppercase tracking-[.2em] text-white backdrop-blur-xl`}
-        style={{
-          opacity: 0,
-          color: "#ff8b48",
-          boxShadow: "0 0 25px rgba(255,106,26,.12)",
-          willChange: "transform, opacity",
-        }}
-      />
     </>
   );
 }

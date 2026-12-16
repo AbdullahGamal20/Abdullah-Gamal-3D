@@ -1,5 +1,7 @@
 import { about, experience, profile } from "@/data/portfolio";
 import CountUp from "./CountUp";
+import ExperienceList from "./ExperienceList";
+import PortraitCard3D from "./PortraitCard3D";
 import Reveal from "./Reveal";
 import SectionHeading from "./SectionHeading";
 import SpotCard from "./SpotCard";
@@ -18,40 +20,15 @@ export default function About() {
         {/* ---------- Bento grid ---------- */}
         <div className="mt-16 grid gap-4 sm:gap-5 lg:grid-cols-12">
           {/* Portrait */}
-          <Reveal className="lg:col-span-5">
-            <SpotCard className="group relative h-full min-h-[26rem] !p-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={profile.photo}
-                alt={`Portrait of ${profile.name}`}
-                draggable={false}
-                className="absolute inset-0 h-full w-full object-cover object-[50%_20%] transition-transform duration-[1200ms] ease-out group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/20 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-br from-accent/25 via-transparent to-transparent mix-blend-soft-light" />
-
-              <div className="absolute left-5 top-5 flex items-center gap-2.5 rounded-full border border-white/15 bg-black/40 px-3.5 py-2 backdrop-blur-xl">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#f4f1ea]">
-                  {profile.available ? "Open to work" : "Booked"}
-                </span>
-              </div>
-
-              <div className="absolute inset-x-0 bottom-0 p-6 text-[#f4f1ea] sm:p-8">
-                <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-accent">
-                  {profile.role}
-                </p>
-                <p className="display  mt-2 text-4xl sm:text-5xl">
-                  {profile.name}
-                </p>
-                <p className="mt-3 flex items-center gap-2 text-sm text-[#f4f1ea]/70">
-                  <span aria-hidden>◎</span> {profile.location}
-                </p>
-              </div>
-            </SpotCard>
+          <Reveal className="px-3 pb-3 sm:px-8 lg:col-span-5">
+            <PortraitCard3D
+              src={profile.photo}
+              name={profile.name}
+              role={profile.role}
+              location={profile.location}
+              available={profile.available}
+              chips={["Next.js", "Three.js", "TypeScript"]}
+            />
           </Reveal>
 
           <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-7">
@@ -88,63 +65,49 @@ export default function About() {
           </div>
         </div>
 
-        {/* ---------- Experience timeline ---------- */}
+        {/* ---------- Experience ---------- */}
         <div className="mt-24 sm:mt-32">
           <Reveal>
-            <div className="flex items-end justify-between gap-6">
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
               <div>
                 <p className="eyebrow">Experience</p>
-                <h3 className="display mt-4 text-3xl sm:text-5xl">
+                <h3 className="display mt-4 text-[clamp(2.5rem,7vw,5rem)]">
                   Where I&apos;ve <span className="text-stroke">worked</span>
                 </h3>
               </div>
-              <span className="hidden font-mono text-xs uppercase tracking-[0.2em] text-white/40 sm:block">
-                {experience.length} roles
-              </span>
+
+              <dl className="flex gap-3">
+                {[
+                  [String(experience.length), "Roles"],
+                  [String(new Set(experience.map((e) => e.company)).size), "Companies"],
+                  [
+                    String(
+                      Math.min(
+                        ...experience.flatMap((e) => e.period.match(/\d{4}/g) ?? []).map(Number),
+                      ),
+                    ),
+                    "Since",
+                  ],
+                ].map(([v, k]) => (
+                  <div
+                    key={k}
+                    className="rounded-2xl border border-line bg-ink/50 px-4 py-3 sm:px-5"
+                  >
+                    <dd className="grad-text text-xl font-extrabold tabular-nums sm:text-2xl">
+                      {v}
+                    </dd>
+                    <dt className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-white/45">
+                      {k}
+                    </dt>
+                  </div>
+                ))}
+              </dl>
             </div>
           </Reveal>
 
-          <ol className="relative mt-12 space-y-5 pl-8 sm:pl-12">
-            {/* vertical line */}
-            <span
-              aria-hidden
-              className="absolute bottom-2 left-[7px] top-2 w-px bg-gradient-to-b from-accent via-accent/30 to-transparent sm:left-[11px]"
-            />
-
-            {experience.map((e, i) => (
-              <li key={e.role + e.company} className="relative">
-                {/* node */}
-                <span
-                  aria-hidden
-                  className="absolute -left-8 top-8 grid h-[15px] w-[15px] place-items-center rounded-full border border-accent bg-ink sm:-left-12 sm:h-[23px] sm:w-[23px]"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_12px_var(--color-accent)] sm:h-2 sm:w-2" />
-                </span>
-
-                <Reveal delay={0.05 * i}>
-                  <SpotCard
-                    as="article"
-                    className="p-6 transition-transform duration-300 hover:-translate-y-0.5 sm:p-8"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-                      <h4 className="text-xl font-bold tracking-tight sm:text-2xl">
-                        {e.role}
-                      </h4>
-                      <span className="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-accent">
-                        {e.period}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-mono text-xs uppercase tracking-[0.18em] text-white/50">
-                      {e.company}
-                    </p>
-                    <p className="mt-4 max-w-3xl text-sm leading-relaxed text-white/60 sm:text-base">
-                      {e.summary}
-                    </p>
-                  </SpotCard>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
+          <div className="mt-12">
+            <ExperienceList items={experience} />
+          </div>
         </div>
       </div>
     </section>
